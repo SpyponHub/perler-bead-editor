@@ -1139,34 +1139,27 @@ export default function HomePage() {
         const imgH = img.naturalHeight;
         setRefImageSize({ width: imgW, height: imgH });
 
-        // 自动按比例调整画布尺寸（误差在 10% 以内）
-        // 目标：在不超过图片像素的前提下，选一个合理的整数格数
+        // 自动按比例调整画布尺寸，严格保持原图长宽比
         const ratio = imgW / imgH;
 
-        // 基于图片长边选一个合适的基准格数（范围 40~200，根据图片分辨率自适应）
+        // 基于图片长边选一个合适的基准格数（范围 40~200）
         const maxSide = Math.max(imgW, imgH);
-        // 图片分辨率大，目标格数也大；大致 1 像素 ≈ 1 格，但上限给个合理值
         let targetLong = Math.min(maxSide, 200);
         if (targetLong < 30) targetLong = 30;
 
-        let longSide = targetLong;
-        let shortSide = Math.round(longSide / ratio);
-
-        // 校验比例误差是否在 10% 以内
-        const actualRatio = longSide / shortSide;
-        const err = Math.abs(actualRatio - ratio) / ratio;
-        if (err > 0.1) {
-          // 微调短边让比例更接近
-          shortSide = Math.round(longSide / ratio);
+        // 严格按照原图比例计算
+        let cols2: number, rows2: number;
+        if (imgW >= imgH) {
+          cols2 = targetLong;
+          rows2 = Math.round(targetLong / ratio);
+        } else {
+          rows2 = targetLong;
+          cols2 = Math.round(targetLong * ratio);
         }
 
-        // 确保不超过图片像素尺寸
-        const finalW = imgW >= imgH ? Math.min(longSide, imgW) : Math.min(shortSide, imgW);
-        const finalH = imgW >= imgH ? Math.min(shortSide, imgH) : Math.min(longSide, imgH);
-
-        // 至少 1 格
-        const fw = Math.max(1, Math.round(finalW));
-        const fh = Math.max(1, Math.round(finalH));
+        // 确保至少 1 格，且不超过图片像素尺寸
+        const fw = Math.max(1, Math.min(cols2, imgW));
+        const fh = Math.max(1, Math.min(rows2, imgH));
 
         setCols(fw);
         setRows(fh);
